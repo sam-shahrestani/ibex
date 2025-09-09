@@ -186,6 +186,17 @@ module ibex_simple_system (
     assign instr_rdata_intg = '0;
   end
 
+  logic [3:0] host_rvalid_delay;
+  logic [3:0][31:0] host_rdata_delay;
+  always_ff @(posedge clk_sys or negedge rst_sys_n) begin
+    if (!rst_sys_n) begin
+      host_rvalid_delay <= '0;
+      host_rdata_delay <= '0;
+    end else begin
+      host_rvalid_delay <= {host_rvalid_delay[2:0], host_rvalid[CoreD]};
+      host_rdata_delay <= {host_rdata_delay[2:0], host_rdata[CoreD]};
+    end
+  end
   ibex_top_tracing #(
       .SecureIbex      ( SecureIbex       ),
       .ICacheScramble  ( ICacheScramble   ),
@@ -230,13 +241,13 @@ module ibex_simple_system (
 
       .data_req_o             (host_req[CoreD]),
       .data_gnt_i             (host_gnt[CoreD]),
-      .data_rvalid_i          (host_rvalid[CoreD]),
+      .data_rvalid_i          (host_rvalid_delay[3]),
       .data_we_o              (host_we[CoreD]),
       .data_be_o              (host_be[CoreD]),
       .data_addr_o            (host_addr[CoreD]),
       .data_wdata_o           (host_wdata[CoreD]),
       .data_wdata_intg_o      (),
-      .data_rdata_i           (host_rdata[CoreD]),
+      .data_rdata_i           (host_rdata_delay[3]),
       .data_rdata_intg_i      (data_rdata_intg),
       .data_err_i             (host_err[CoreD]),
 

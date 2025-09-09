@@ -604,10 +604,15 @@ module ibex_if_stage import ibex_pkg::*; #(
     // data_gnt_i -> instr_req_o (which needs to be avoided as for some interconnects this will
     // result in a combinational loop).
 
+    // MEPC bug demo: change commented lines to enable fix
     assign instr_skid_en = predict_branch_taken & ~pc_set_i & ~id_in_ready_i & ~instr_skid_valid_q;
+    // assign instr_skid_en = predict_branch_taken & ~pc_set_i & ~id_in_ready_i & ~nt_branch_mispredict_i
+    //                         & ~instr_skid_valid_q;
 
     assign instr_skid_valid_d = (instr_skid_valid_q & ~id_in_ready_i & ~stall_dummy_instr) |
                                 instr_skid_en;
+    // assign instr_skid_valid_d = (instr_skid_valid_q & ~id_in_ready_i & ~stall_dummy_instr
+    //                             & ~nt_branch_mispredict_i) | instr_skid_en;
 
     always_ff @(posedge clk_i or negedge rst_ni) begin
       if (!rst_ni) begin
